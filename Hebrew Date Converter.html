@@ -1,0 +1,294 @@
+<!-- Written by Arieli88 תחום ניהול הידע 2024-->
+<!DOCTYPE html>
+<!-- saved from url=(0063)https://rabaz.army.idf/Style%20Library/hebtime/convertdate.html -->
+<html lang="he" dir="rtl">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" type="image/ico" href="https://rabaz.army.idf/sites/Mashan/FamilyContact/DocLib/%D7%A1%D7%9E%D7%9C%20%D7%A8%D7%91%D7%A0%D7%95%D7%AA.png">
+    <title>ממיר תאריך עברי</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* height: 100vh; */
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 10px;
+            overflow: auto;
+        }
+
+        .converter {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 350px;
+            min-width: 211px; /* רוחב מינימלי */
+            box-sizing: border-box;
+        }
+
+        .converter label {
+            font-size: 14px;
+            margin-bottom: 5px;
+            display: block;
+            text-align: right;
+        }
+
+        .converter input,
+        .converter select {
+            width: 100%;
+            padding: 8px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .convert-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .convert-button {
+            width: 48%;
+            padding: 10px;
+            background-color: #2c97de;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            direction: rtl;
+        }
+
+        .checkbox-container label {
+            margin: 0;
+            font-size: 16px;
+            line-height: 20px; /* מתאים לגובה ה-checkbox */
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin: 0 auto; /* מרכז את ה-checkbox בתוך החלק שלו */
+        }
+
+
+        .date-copy-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f9f9f9;
+            padding: 10px;
+            margin-top: 20px;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .date-copy-container button {
+            padding: 5px 10px;
+            cursor: pointer;
+            border: none;
+            background-color: #2c97de;
+            color: white;
+            border-radius: 4px;
+        }
+
+        .date-copy-container button:hover {
+            background-color: #5aafe7;
+        }
+    </style>
+    <script src="HeDate.js"></script>
+</head>
+
+<body>
+    <div class="converter">
+        <label for="gregorianDate">תאריך לועזי (DD/MM/YYYY):</label>
+        <input type="text" id="gregorianDate" placeholder="DD/MM/YYYY">
+
+        <label for="hebrewDay">יום עברי:</label>
+        <select id="hebrewDay"></select>
+
+        <label for="hebrewMonth">חודש עברי:</label>
+        <select id="hebrewMonth"></select>
+
+        <label for="hebrewYear">שנה עברית:</label>
+        <input type="text" id="hebrewYear" placeholder="התשסג">
+
+        <div class="checkbox-container">
+            <label for="addDay">האם נולד אחרי השקיעה?</label>
+            <input type="checkbox" id="addDay" name="addDay">
+        </div>
+
+
+        <div class="convert-buttons">
+            <button class="convert-button" onclick="convertToGregorianOnly()">המרה ללועזי</button>
+            <button class="convert-button" onclick="convertToHebrewOnly()">המרה לעברי</button>
+        </div>
+
+        <div class="date-copy-container">
+            <span id="combinedDate">תאריך מלא יופיע כאן</span>
+            <!-- <span id="combinedDate">ז' כסלו התשס"ב  21/11/2001</span> -->
+            <button onclick="copyToClipboard()">העתק</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', populateHebrewDateSelects);
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'F2') {
+                showBothDates();
+            }
+        });
+
+        function populateHebrewDateSelects() {
+            const hebrewDays = Array.from({ length: 30 }, (_, i) => i + 1);
+            const hebrewMonths = ['תשרי', 'חשון', 'כסלו', 'טבת', 'שבט', "אדר א'", 'אדר', 'ניסן', 'אייר', 'סיון', 'תמוז', 'אב', 'אלול'];
+
+            const daySelect = document.getElementById('hebrewDay');
+            hebrewDays.forEach(day => {
+                const option = new Option(numberToHebrewLetter(day), day);
+                daySelect.add(option);
+            });
+
+            const monthSelect = document.getElementById('hebrewMonth');
+            hebrewMonths.forEach((month, index) => {
+                const option = new Option(month, index + 1);
+                monthSelect.add(option);
+            });
+        }
+
+        function numberToHebrewLetter(number) {
+            const hebrewLetters = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י', 'יא', 'יב', 'יג', 'יד', 'טו', 'טז', 'יז', 'יח', 'יט', 'כ', 'כא', 'כב', 'כג', 'כד', 'כה', 'כו', 'כז', 'כח', 'כט', 'ל'];
+            return hebrewLetters[number - 1];
+        }
+
+        function isValidHebrewDate(day, month, year) {
+            const hebDate = new HeDate(year, month, 1);
+            const monthLength = hebDate.getMonthLength();
+            return day <= monthLength;
+        }
+
+        function convertToGregorianOnly() {
+            const hebrewDay = parseInt(document.getElementById('hebrewDay').value, 10);
+            const hebrewMonth = parseInt(document.getElementById('hebrewMonth').value, 10);
+            const hebrewYearString = document.getElementById('hebrewYear').value;
+            const hebrewYear = HeDate.regimatria(hebrewYearString);
+
+            if (!isValidHebrewDate(hebrewDay, hebrewMonth, hebrewYear)) {
+                alert('תאריך עברי לא תקין. היום שהוזן אינו קיים בחודש זה בשנה הנוכחית.');
+                return;
+            }
+
+            if (hebrewYear > 0 && hebrewDay >= 1 && hebrewDay <= 30 && hebrewMonth >= 1 && hebrewMonth <= 13) {
+                const hebDate = new HeDate(hebrewYear, hebrewMonth, hebrewDay);
+                const gregDate = hebDate.ConvertToGregorian();
+                const formattedDate = [
+                    ('0' + gregDate.getDate()).slice(-2),
+                    ('0' + (gregDate.getMonth() + 1)).slice(-2),
+                    gregDate.getFullYear()
+                ].join('/');
+
+                document.getElementById('gregorianDate').value = formattedDate;
+                document.getElementById('combinedDate').textContent = formattedDate;
+            } else {
+                alert('תאריך עברי לא תקין. אנא בדוק את הערכים שהזנת.');
+            }
+        }
+
+        function convertToHebrewOnly() {
+            const gregorianDate = document.getElementById('gregorianDate').value;
+            const addDay = document.getElementById('addDay').checked;
+            const dateParts = gregorianDate.split('/');
+
+            if (dateParts.length === 3) {
+                const [day, month, year] = dateParts.map(num => parseInt(num, 10));
+                if (isValidGregorianDate(day, month, year)) {
+                    const hebDate = new HeDate(new Date(year, month - 1, day));
+                    if (addDay) hebDate.setDate(hebDate.getDate() + 1);
+
+                    document.getElementById('hebrewDay').value = hebDate.getDate();
+                    document.getElementById('hebrewMonth').value = hebDate.getMonth();
+                    const hebrewYearFormatted = HeDate.gimatria(hebDate.getYear()).replace(/^ה'/, 'ה');
+                    document.getElementById('hebrewYear').value = hebrewYearFormatted;
+                    document.getElementById('combinedDate').textContent = `${numberToHebrewLetter(hebDate.getDate())} ${hebDate.getMonthString()} ${hebrewYearFormatted}`;
+                } else {
+                    alert('תאריך לועזי לא תקין. אנא בדוק את הערכים שהזנת.');
+                }
+            } else {
+                alert('יש להזין תאריך לועזי בפורמט DD/MM/YYYY');
+            }
+        }
+
+        function isValidGregorianDate(day, month, year) {
+            const date = new Date(year, month - 1, day);
+            return (
+                date.getFullYear() === year &&
+                date.getMonth() === month - 1 &&
+                date.getDate() === day
+            );
+        }
+
+        function showBothDates() {
+            const hebrewDay = parseInt(document.getElementById('hebrewDay').value, 10);
+            const hebrewMonth = parseInt(document.getElementById('hebrewMonth').value, 10);
+            const hebrewYearString = document.getElementById('hebrewYear').value;
+            const hebrewYear = HeDate.regimatria(hebrewYearString);
+
+            const gregorianDate = document.getElementById('gregorianDate').value;
+            const dateParts = gregorianDate.split('/');
+
+            let hebDate, gregDate;
+            if (isValidGregorianDate(parseInt(dateParts[0], 10), parseInt(dateParts[1], 10), parseInt(dateParts[2], 10))) {
+                hebDate = new HeDate(new Date(dateParts[2], dateParts[1] - 1, dateParts[0]));
+                if (document.getElementById('addDay').checked) hebDate.setDate(hebDate.getDate() + 1);
+            } else if (hebrewYear > 0 && hebrewDay && hebrewMonth) {
+                hebDate = new HeDate(hebrewYear, hebrewMonth, hebrewDay);
+                gregDate = hebDate.ConvertToGregorian();
+                document.getElementById('gregorianDate').value = [
+                    ('0' + gregDate.getDate()).slice(-2),
+                    ('0' + (gregDate.getMonth() + 1)).slice(-2),
+                    gregDate.getFullYear()
+                ].join('/');
+            }
+
+            const hebrewYearFormatted = HeDate.gimatria(hebDate.getYear()).replace(/^ה'/, 'ה');
+            document.getElementById('combinedDate').textContent = `${numberToHebrewLetter(hebDate.getDate())} ${hebDate.getMonthString()} ${hebrewYearFormatted}  ${document.getElementById('gregorianDate').value}`;
+        }
+
+        async function copyToClipboard() {
+            const combinedDate = document.getElementById('combinedDate').textContent;
+            try {
+                await navigator.clipboard.writeText(combinedDate);
+                alert('התאריך הועתק ללוח!');
+            } catch (err) {
+                const tempInput = document.createElement('input');
+                tempInput.value = combinedDate;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                alert('התאריך הועתק ללוח!');
+            }
+        }
+    </script>
+</body>
+
+</html>

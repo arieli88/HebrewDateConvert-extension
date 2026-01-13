@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>תאריך עברי ופרשת השבוע</title>
+
+    <!-- קישור לספרייה המקומית -->
+    <script src="./hebcal.min.js"></script>
+    <script src="HeDate.js"></script>  <!-- ספריית HeDate לחישוב תאריך עברי -->
+</head>
+<body>
+    <ul>
+        <li id="hebrew-date">תאריך עברי</li>
+        <br/>
+        <li id="parasha">פרשת השבוע</li>
+    </ul>
+    <button id="updateButton">עדכן</button>
+
+    <script>
+        // שמות החודשים העבריים
+        const hebrewMonths = [
+            'תשרי', 'חשוון', 'כסלו', 'טבת', 'שבט',
+            "אדר א'", 'אדר', 'ניסן', 'אייר', 'סיוון',
+            'תמוז', 'אב', 'אלול'
+        ];
+
+        // פונקציה להמרת מספר לגימטריה עברית
+        function numberToHebrewLetter(number) {
+            const hebrewLetters = [
+                'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י',
+                'יא', 'יב', 'יג', 'יד', 'טו', 'טז', 'יז', 'יח', 'יט',
+                'כ', 'כא', 'כב', 'כג', 'כד', 'כה', 'כו', 'כז', 'כח', 'כט', 'ל'
+            ];
+            return hebrewLetters[number - 1] || number;
+        }
+
+        // פונקציה להמרת שנה עברית לגימטריה
+        function convertYearToGimatria(year) {
+            return HeDate.gimatria(year);
+        }
+
+        // עיצוב תאריך עברי מלא
+        function formatHebrewDate(heDate) {
+            const day = heDate.day || heDate.getDate();
+            const monthIndex = (heDate.month || heDate.getMonth()) - 1;
+            const year = heDate.year || heDate.getFullYear();
+            const formattedYear = convertYearToGimatria(year);
+            const month = hebrewMonths[monthIndex];
+
+            return `${numberToHebrewLetter(day)} ${month} ${formattedYear}`;
+        }
+
+        // חישוב פרשת השבוע באמצעות הספרייה המקומית
+        function calculateParasha(hebrewDate) {
+            try {
+                // יצירת תאריך עברי
+                const hDate = new Hebcal.HDate(new Date());
+                
+                // בדיקה אם התאריך נוצר בהצלחה
+                if (!hDate) {
+                    console.error("שגיאה: התאריך העברי לא נוצר כהלכה.");
+                    return "פרשה לא ידועה";
+                }
+
+                // חישוב פרשת השבוע
+                const parasha = hDate.getSedra('h');  // 'h' מחזיר את הפרשה בעברית
+
+                // בדיקה אם נמצאה פרשה
+                if (!parasha || parasha.length === 0) {
+                    console.warn("אזהרה: לא נמצאה פרשה עבור התאריך הנתון.");
+                    return "פרשה לא ידועה";
+                }
+
+                console.log("פרשה מחושבת:", parasha);
+                return parasha.join(" - ");  // במקרה של פרשה כפולה
+            } catch (error) {
+                console.error("שגיאה בחישוב פרשה:", error);
+                return "פרשה לא ידועה";
+            }
+        }
+
+        // עדכון התאריך העברי ופרשת השבוע
+        document.getElementById('updateButton').addEventListener('click', () => {
+            try {
+                const today = new HeDate();  // יצירת תאריך עברי
+
+                // בדיקת תקינות התאריך העברי
+                if (!today) {
+                    console.error("שגיאה: התאריך העברי לא נוצר כהלכה.");
+                    return;
+                }
+
+                console.log("תאריך עברי מחושב:", today);
+
+                const hebrewDateFormatted = formatHebrewDate(today);
+                const parasha = calculateParasha(today);
+
+                // עדכון DOM
+                document.getElementById('hebrew-date').innerText = `תאריך עברי: ${hebrewDateFormatted}`;
+                document.getElementById('parasha').innerText = `פרשת השבוע: ${parasha}`;
+            } catch (error) {
+                console.error("שגיאה בעדכון התאריך והפרשה:", error);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>תאריך עברי ופרשת השבוע</title>
+
+    <!-- קישור לספרייה המקומית -->
+    <script src="./hebcal.min.js"></script>
+    <script src="HeDate.js"></script>  <!-- ספריית HeDate לחישוב תאריך עברי -->
+    
+    <script>
+        // חסימת גישה למיקום בדפדפן
+        navigator.geolocation.getCurrentPosition = function () {
+            console.warn("גישה למיקום נחסמה.");
+        };
+        navigator.geolocation.watchPosition = function () {
+            console.warn("גישה למיקום נחסמה.");
+        };
+
+        // אובייקט לניהול מצב הניקוד
+        const Add = {
+            nikud_for_parash: false  // false - ללא ניקוד, true - עם ניקוד
+        };
+
+        // מפת ניקוד לפרשות
+        function addNikudToParasha(parasha) {
+            const nikudMap = {
+                'בראשית': 'בְּרֵאשִׁית',
+                'נח': 'נֹחַ',
+                'לך לך': 'לֶךְ לְךָ',
+                'וירא': 'וַיֵּרָא',
+                'חיי שרה': 'חַיֵּי שָׂרָה',
+                'תולדות': 'תּוֹלְדֹת',
+                'ויצא': 'וַיֵּצֵא',
+                'וישלח': 'וַיִּשְׁלַח',
+                'וישב': 'וַיֵּשֶׁב',
+                'מקץ': 'מִקֵּץ',
+                'ויגש': 'וַיִּגַּשׁ',
+                'ויחי': 'וַיְחִי',
+                'שמות': 'שְׁמוֹת',
+                'וארא': 'וָאֵרָא',
+                'בא': 'בֹּא',
+                'בשלח': 'בְּשַׁלַּח',
+                'יתרו': 'יִתְרוֹ',
+                'משפטים': 'מִּשְׁפָּטִים',
+                'תרומה': 'תְּרוּמָה',
+                'תצוה': 'תְּצַוֶּה',
+                'כי תשא': 'כִּי תִשָּׂא',
+                'ויקהל': 'וַיַּקְהֵל',
+                'פקודי': 'פְקוּדֵי',
+                'ויקרא': 'וַיִּקְרָא',
+                'צו': 'צַו',
+                'שמיני': 'שְּׁמִינִי',
+                'תזריע': 'תַּזְרִיעַ',
+                'מצרע': 'מְּצֹרָע',
+                'אחרי מות': 'אַחֲרֵי מוֹת',
+                'קדושים': 'קְּדֹשִׁים',
+                'אמור': 'אֱמוֹר',
+                'בהר': 'בְּהַר',
+                'בחקתי': 'בְּחֻקֹּתַי',
+                'במדבר': 'בְּמִדְבַּר',
+                'נשא': 'נָשֹׂא',
+                'בהעלותך': 'בְּהַעֲלֹתְךָ',
+                'שלח לך': 'שְׁלַח לְךָ',
+                'קרח': 'קֹרַח',
+                'חקת': 'חֻקַּת',
+                'בלק': 'בָּלָק',
+                'פנחס': 'פִּינְחָס',
+                'מטות': 'מַּטּוֹת',
+                'מסעי': 'מַּסְעֵי',
+                'דברים': 'דְּבָרִים',
+                'ואתחנן': 'וָאֶתְחַנַּן',
+                'עקב': 'עֵקֶב',
+                'ראה': 'רְאֵה',
+                'שופטים': 'שֹׁפְטִים',
+                'כי תצא': 'כִּי תֵצֵא',
+                'כי תבוא': 'כִּי תָבוֹא',
+                'נצבים': 'נִצָּבִים',
+                'וילך': 'וַיֵּלֶךְ',
+                'האזינו': 'הַאֲזִינוּ',
+                'וזאת הברכה': 'וְזֹאת הַבְּרָכָה'
+            };
+
+
+            return nikudMap[parasha] || parasha;
+        }
+
+        // חישוב פרשת השבוע
+        function calculateParasha() {
+            try {
+                const hDate = new Hebcal.HDate(new Date());
+                const parasha = hDate.getSedra('h');  // מחזיר את שם הפרשה בעברית
+
+                if (!parasha || parasha.length === 0) {
+                    return "פרשה לא ידועה";
+                }
+
+                // הוספת ניקוד בהתאם למצב המשתנה
+                let parashaName = parasha.join(" - ");
+                if (Add.nikud_for_parash) {
+                    parashaName = parasha.map(addNikudToParasha).join(" - ");
+                }
+
+                return parashaName;
+            } catch (error) {
+                console.error("שגיאה בחישוב פרשה:", error);
+                return "פרשה לא ידועה";
+            }
+        }
+
+        // עיצוב תאריך עברי מלא
+        function formatHebrewDate(heDate) {
+            const day = heDate.day || heDate.getDate();
+            const monthIndex = (heDate.month || heDate.getMonth()) - 1;
+            const year = heDate.year || heDate.getFullYear();
+            const formattedYear = HeDate.gimatria(year);
+            const month = hebrewMonths[monthIndex];
+
+            return `${numberToHebrewLetter(day)} ${month} ${formattedYear}`;
+        }
+
+        // פונקציה להמרת מספר לגימטריה עברית
+        function numberToHebrewLetter(number) {
+            const hebrewLetters = [
+                'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י',
+                'יא', 'יב', 'יג', 'יד', 'טו', 'טז', 'יז', 'יח', 'יט',
+                'כ', 'כא', 'כב', 'כג', 'כד', 'כה', 'כו', 'כז', 'כח', 'כט', 'ל'
+            ];
+            return hebrewLetters[number - 1] || number;
+        }
+
+        // שמות החודשים העבריים
+        const hebrewMonths = [
+            'תשרי', 'חשוון', 'כסלו', 'טבת', 'שבט',
+            "אדר א'", 'אדר', 'ניסן', 'אייר', 'סיוון',
+            'תמוז', 'אב', 'אלול'
+        ];
+
+        // עדכון התאריך העברי ופרשת השבוע
+        function updateHebrewDate() {
+            try {
+                const today = new HeDate();
+
+                const hebrewDateFormatted = formatHebrewDate(today);
+                const parasha = calculateParasha();
+
+                document.getElementById('hebrew-date').innerText = `תאריך עברי: ${hebrewDateFormatted}`;
+                document.getElementById('parasha').innerText = `פרשת השבוע: ${parasha}`;
+            } catch (error) {
+                console.error("שגיאה בעדכון התאריך והפרשה:", error);
+            }
+        }
+
+        // מאזין ללחיצה על כפתור עדכון
+        window.onload = function () {
+            document.getElementById('updateButton').addEventListener('click', updateHebrewDate);
+        };
+    </script>
+</head>
+<body>
+    <ul>
+        <li id="hebrew-date">תאריך עברי</li>
+        <br/>
+        <li id="parasha">פרשת השבוע</li>
+    </ul>
+    <button id="updateButton">עדכן</button>
+</body>
+</html>
